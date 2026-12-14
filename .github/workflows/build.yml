@@ -4,25 +4,16 @@ on:
   workflow_dispatch:
 
 jobs:
-  build:
-    name: Build ${{ matrix.os-name }}
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - platform: 'windows-latest'
-            os-name: 'windows'
-          - platform: 'macos-latest'
-            os-name: 'macos'
-
-    runs-on: ${{ matrix.platform }}
+  build-windows:
+    name: Build Windows
+    runs-on: windows-latest
     steps:
       - uses: actions/checkout@v4
 
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: 20
+          node-version: 24
 
       - name: Setup Rust
         uses: dtolnay/rust-toolchain@stable
@@ -33,10 +24,10 @@ jobs:
       - name: Build Yaak Desktop Bundle
         run: npm run client:bundle
 
-      - name: Upload Installer
+      - name: Upload Windows Installer
         uses: actions/upload-artifact@v4
         with:
-          name: yaak-${{ matrix.os-name }}
+          name: yaak-windows
           path: |
             target/release/bundle/**
             crates-tauri/**/bundle/**
